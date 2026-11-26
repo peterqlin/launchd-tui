@@ -1,20 +1,34 @@
-LaunchdJobRow {
-        background: $boost;
-        height: auto;
-        margin: 1;
+#jobs {
+    height: 1fr;
 }
 
-Button {
-        width: 20;
-        height: 3;
-        margin: 1;
+#empty {
+    height: 1fr;
+    content-align: center middle;
+    color: $text-muted;
 }
 
-Vertical {
-        height: auto;
-        margin: 1;
+ConfirmScreen {
+    align: center middle;
 }
 
-Vertical > * {
-        height: auto;
+#dialog {
+    grid-size: 2;
+    grid-gutter: 1 2;
+    grid-rows: auto 3;
+    padding: 1 2;
+    width: 60;
+    height: auto;
+    border: thick $background 80%;
+    background: $surface;
+}
+
+#question {
+    column-span: 2;
+    width: 1fr;
+    content-align: center middle;
+}
+
+#dialog Button {
+    width: 100%;
 }

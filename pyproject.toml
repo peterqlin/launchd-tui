@@ -1,12 +1,23 @@
 [project]
 name = "launchd-tui"
 version = "0.1.0"
-description = "terminal ui for launchd jobs"
+description = "Terminal UI for managing launchd user agents on macOS"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Peter Lin", email = "peter.lin2305@gmail.com" }
 ]
 requires-python = ">=3.13"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: MacOS X",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+]
 dependencies = [
     "textual>=8.2.8",
 ]
@@ -18,11 +29,31 @@ launchd-tui = "launchd_tui.app:main"
 requires = ["uv_build>=0.13.1,<0.14.0"]
 build-backend = "uv_build"
 
-[tool.basedpyright]
-reportUnannotatedClassAttribute = false
-reportUnusedCallResult = false
-
 [dependency-groups]
 dev = [
+    "basedpyright>=1.31.0",
+    "pytest>=8.4.0",
+    "pytest-asyncio>=1.1.0",
+    "ruff>=0.12.0",
     "textual-dev>=1.8.0",
 ]
+
+[tool.basedpyright]
+include = ["src", "tests"]
+reportUnannotatedClassAttribute = false
+reportUnusedCallResult = false
+reportAny = false
+reportExplicitAny = false
+reportPrivateUsage = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
