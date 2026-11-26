@@ -12,7 +12,7 @@ It lists every job plist in `~/Library/LaunchAgents`, shows whether each job is 
 ## Install
 
 ```sh
-uv tool install git+https://github.com/<you>/launchd-tui
+uv tool install git+https://github.com/peterqlin/launchd-tui
 # or, from a checkout
 uv tool install .
 ```
