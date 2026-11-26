@@ -1,0 +1,28 @@
+[project]
+name = "launchd-tui"
+version = "0.1.0"
+description = "terminal ui for launchd jobs"
+readme = "README.md"
+authors = [
+    { name = "Peter Lin", email = "peter.lin2305@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "textual>=8.2.8",
+]
+
+[project.scripts]
+launchd-tui = "launchd_tui.app:main"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.basedpyright]
+reportUnannotatedClassAttribute = false
+reportUnusedCallResult = false
+
+[dependency-groups]
+dev = [
+    "textual-dev>=1.8.0",
+]
