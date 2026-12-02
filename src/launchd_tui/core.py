@@ -114,12 +114,13 @@ class LaunchdTUI(App[None]):
             key = str(job.path)
             self.jobs[key] = job
             state, pid, last_exit = describe_status(self.statuses.get(job.label, NOT_LOADED))
-            table.add_row(job.label, state, pid, last_exit, job.path.name, key=key)
+            file = (job.source or job.path).name
+            table.add_row(job.label, state, pid, last_exit, file, key=key)
         if selected is not None and str(selected.path) in self.jobs:
             table.move_cursor(row=table.get_row_index(str(selected.path)))
 
         empty = self.query_one("#empty", Static)
-        empty.update(f"No .plist files found in {self.api.plist_dir}")
+        empty.update(f"No jobs found in {self.api.plist_dir}")
         empty.display = not jobs
         table.display = bool(jobs)
         self.refresh_statuses()

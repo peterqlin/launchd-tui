@@ -22,6 +22,7 @@ uv tool install .
 ```sh
 launchd-tui                 # manage ~/Library/LaunchAgents
 launchd-tui --dir ~/agents  # use a different plist directory
+launchd-tui --yaml-dir ~/jobs  # use a different YAML directory
 launchd-tui --version
 ```
 
@@ -36,6 +37,23 @@ launchd-tui --version
 | `q`              | Quit                                                          |
 
 Job status refreshes every 5 seconds. Command results and errors appear as notifications. Plists that can't be parsed or have no `Label` are skipped with a warning.
+
+### YAML job definitions
+
+You can write jobs as YAML in `~/.config/launchd/` and let launchd-tui generate the plists. `~/.config/launchd/<name>.yaml` (or `.yml`) produces `~/Library/LaunchAgents/<name>.plist`. The YAML uses the same keys as a plist:
+
+```yaml
+Label: local.backup
+ProgramArguments:
+  - /usr/local/bin/backup
+  - --quiet
+StartCalendarInterval:
+  Hour: 3
+  Minute: 0
+StandardOutPath: /Users/me/logs/backup.out.log
+```
+
+Bootstrap and reload regenerate the plist from the YAML before running `launchctl`, so the YAML is the source of truth and any edits made directly to a generated plist are overwritten. YAML-only jobs show up in the list before their plist exists. Plists without a matching YAML file are managed as before.
 
 ### Scope
 

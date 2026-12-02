@@ -162,3 +162,67 @@ def test_reload_aborts_when_bootout_fails() -> None:
 def test_statuses_empty_on_failure() -> None:
     api = PListAPI(Path("/x"), runner=FakeRunner({"launchctl list": (1, "", "boom")}))
     assert api.statuses() == {}
+
+
+def test_discover_yaml_replaces_paired_plist_and_adds_new(tmp_path: Path) -> None:
+    plists, yamls = tmp_path / "agents", tmp_path / "yaml"
+    plists.mkdir()
+    yamls.mkdir()
+    write_plist(plists / "paired.plist", {"Label": "com.example.old"})
+    write_plist(plists / "plain.plist", {"Label": "com.example.plain"})
+    (yamls / "paired.yaml").write_text("Label: com.example.paired\n")
+    (yamls / "fresh.yml").write_text("Label: com.example.fresh\n")
+    (yamls / "nolabel.yaml").write_text("Program: /bin/true\n")
+    (yamls / "list.yaml").write_text("- a\n")
+    (yamls / "broken.yaml").write_text("Label: [unclosed\n")
+
+    jobs, invalid = PListAPI(plists, yaml_dir=yamls).discover()
+
+    assert jobs == [
+        Job("com.example.fresh", plists / "fresh.plist", source=yamls / "fresh.yml"),
+        Job("com.example.paired", plists / "paired.plist", source=yamls / "paired.yaml"),
+        Job("com.example.plain", plists / "plain.plist"),
+    ]
+    assert sorted(i.path.name for i in invalid) == ["broken.yaml", "list.yaml", "nolabel.yaml"]
+
+
+def test_bootstrap_generates_plist_from_yaml_before_lint(tmp_path: Path) -> None:
+    source = tmp_path / "a.yaml"
+    source.write_text(
+        """\
+Label: com.example.a
+ProgramArguments: [/bin/echo, hi]
+StartInterval: 600
+RunAtLoad: true
+StartCalendarInterval: {Hour: 12, Minute: 0}
+"""
+    )
+    target = tmp_path / "agents" / "a.plist"
+    runner = FakeRunner()
+    api = PListAPI(tmp_path / "agents", runner=runner)
+
+    assert api.bootstrap(Job("com.example.a", target, source=source)).ok
+
+    with target.open("rb") as f:
+        assert plistlib.load(f) == {
+            "Label": "com.example.a",
+            "ProgramArguments": ["/bin/echo", "hi"],
+            "StartInterval": 600,
+            "RunAtLoad": True,
+            "StartCalendarInterval": {"Hour": 12, "Minute": 0},
+        }
+    assert runner.commands() == ["plutil -lint", "launchctl list", "launchctl bootstrap"]
+
+
+def test_reload_with_bad_yaml_runs_nothing(tmp_path: Path) -> None:
+    source = tmp_path / "a.yaml"
+    source.write_text("Program: /bin/true\n")
+    runner = FakeRunner()
+    api = PListAPI(tmp_path, runner=runner)
+
+    result = api.reload(Job("com.example.a", tmp_path / "a.plist", source=source))
+
+    assert not result.ok
+    assert "Label" in result.message
+    assert runner.calls == []
+    assert not (tmp_path / "a.plist").exists()
